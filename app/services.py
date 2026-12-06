@@ -52,14 +52,12 @@ def update_issue(conn: sqlite3.Connection, issue_id: int, data: IssueUpdate) -> 
     issue = get_issue(conn, issue_id)
     if issue["status"] == "CLOSED":
         raise ConflictError(f"Issue {issue_id} is CLOSED and cannot be edited")
-    changes = data.model_dump(exclude_unset=True)
-    # Column names come only from the fixed whitelist; values are bound as parameters.
-    columns = [c for c in UPDATABLE_COLUMNS if c in changes]
-    assignments = ", ".join(f"{c} = ?" for c in columns)
+    # Merge sent fields into the current row and write all columns with one fixed, parameterized UPDATE.
+    merged = {c: issue[c] for c in UPDATABLE_COLUMNS} | data.model_dump(exclude_unset=True)
     with conn:
         conn.execute(
-            f"UPDATE issues SET {assignments} WHERE id = ?",
-            (*(changes[c] for c in columns), issue_id),
+            "UPDATE issues SET title = ?, description = ?, priority = ?, assignee_id = ? WHERE id = ?",
+            (*(merged[c] for c in UPDATABLE_COLUMNS), issue_id),
         )
     return get_issue(conn, issue_id)
 
