@@ -2,7 +2,16 @@
 import sqlite3
 from datetime import datetime, timezone
 
-from app.schemas import CommentCreate, IssueCreate
+from app.schemas import CommentCreate, IssueCreate, IssueUpdate, StatusChange
+
+# requirements.md, section 6: transitions that actually change the status.
+# Repeating the current status is "no change" (success); every other pair is a conflict.
+ALLOWED_TRANSITIONS = {
+    ("OPEN", "IN_PROGRESS"),
+    ("OPEN", "CLOSED"),
+    ("IN_PROGRESS", "CLOSED"),
+}
+UPDATABLE_COLUMNS = ("title", "description", "priority", "assignee_id")
 
 
 class NotFoundError(Exception):
@@ -36,6 +45,35 @@ def get_issue(conn: sqlite3.Connection, issue_id: int) -> dict:
 def list_issues(conn: sqlite3.Connection) -> list[dict]:
     rows = conn.execute("SELECT * FROM issues ORDER BY id").fetchall()
     return [dict(r) for r in rows]
+
+
+def update_issue(conn: sqlite3.Connection, issue_id: int, data: IssueUpdate) -> dict:
+    """Body is already fully validated; write all sent fields with one UPDATE in one transaction."""
+    issue = get_issue(conn, issue_id)
+    if issue["status"] == "CLOSED":
+        raise ConflictError(f"Issue {issue_id} is CLOSED and cannot be edited")
+    changes = data.model_dump(exclude_unset=True)
+    # Column names come only from the fixed whitelist; values are bound as parameters.
+    columns = [c for c in UPDATABLE_COLUMNS if c in changes]
+    assignments = ", ".join(f"{c} = ?" for c in columns)
+    with conn:
+        conn.execute(
+            f"UPDATE issues SET {assignments} WHERE id = ?",
+            (*(changes[c] for c in columns), issue_id),
+        )
+    return get_issue(conn, issue_id)
+
+
+def change_status(conn: sqlite3.Connection, issue_id: int, data: StatusChange) -> dict:
+    issue = get_issue(conn, issue_id)
+    current, requested = issue["status"], data.status
+    if current == requested:
+        return issue
+    if (current, requested) not in ALLOWED_TRANSITIONS:
+        raise ConflictError(f"Transition {current} -> {requested} is not allowed")
+    with conn:
+        conn.execute("UPDATE issues SET status = ? WHERE id = ?", (requested, issue_id))
+    return get_issue(conn, issue_id)
 
 
 def add_comment(conn: sqlite3.Connection, issue_id: int, data: CommentCreate) -> dict:

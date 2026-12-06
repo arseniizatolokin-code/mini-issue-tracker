@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Request
 
 from app import services
 from app.database import connect
-from app.schemas import CommentCreate, IssueCreate
+from app.schemas import CommentCreate, IssueCreate, IssueUpdate, StatusChange
 
 router = APIRouter()
 
@@ -43,6 +43,16 @@ def list_issues(conn: sqlite3.Connection = Depends(get_conn)) -> list[dict]:
 @router.get("/issues/{issue_id}")
 def get_issue(issue_id: int, conn: sqlite3.Connection = Depends(get_conn)) -> dict:
     return services.get_issue(conn, issue_id)
+
+
+@router.patch("/issues/{issue_id}")
+def update_issue(issue_id: int, body: IssueUpdate, conn: sqlite3.Connection = Depends(get_conn)) -> dict:
+    return services.update_issue(conn, issue_id, body)
+
+
+@router.patch("/issues/{issue_id}/status")
+def change_status(issue_id: int, body: StatusChange, conn: sqlite3.Connection = Depends(get_conn)) -> dict:
+    return services.change_status(conn, issue_id, body)
 
 
 @router.post("/issues/{issue_id}/comments", status_code=201)

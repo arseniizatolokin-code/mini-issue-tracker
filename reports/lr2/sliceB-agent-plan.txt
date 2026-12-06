@@ -1,0 +1,31 @@
+Я прочитав Skill і потрібні розділи docs/. За кроком 4 Skill треба показати план і дочекатися вашого підтвердження, тому код поки не змінював.
+
+**Зріз:** B, «Зміни й стани».
+
+**Що прочитав у docs/:** `requirements.md` §6 (матриця статусів), §7 (правила PATCH), §8 (порядок перевірок), US-04, US-05, US-06. Також `api-contract.md` §3.6, §3.7 і рядки зрізу B у `traceability.csv`.
+
+**Які перевірки додам** (назви тестів беру з `traceability.csv`):
+| Сценарій | Тест | Критерії |
+|---|---|---|
+| T07 | `test_patch_partial_and_null_rules`, `test_patch_atomic_on_invalid_assignee` | AC-04-01, AC-04-02, AC-04-03 (null для title/priority) |
+| T08 | `test_assign_unassign_unknown` | AC-06-01, AC-06-02, AC-06-03 (999, 0, -1, "1") |
+| T09 | `test_status_allowed_and_repeat`, `test_status_invalid_value_422` | AC-05-01, AC-05-03, AC-05-04 |
+| T10 | `test_patch_closed_issue_409`, `test_closed_cannot_reopen` | AC-04-04, AC-05-02 |
+| T14 (PATCH) | `test_patch_empty_unknown_status_422` | AC-04-03: `{}`, `status`, `id`, `created_at`, невідоме поле |
+
+**План:**
+1. **`app/schemas.py`.** Додати дві схеми на основі наявної `StrictModel`:
+   - `IssueUpdate`: усі поля необов'язкові; `title`, `description` і `priority` не приймають `null`; `assignee_id` може бути `null` (`UserId | None`).
+   - Порожнє тіло `{}` відхиляти з кодом 422.
+   - Явний `null` відрізнятиметься від відсутнього поля через `model_fields_set`.
+   - `StatusChange`: одне поле `status` типу `Status`.
+2. **`app/services.py`.**
+   - `update_issue`: спершу знайти заявку (404), потім перевірити, чи вона не `CLOSED` (409). Після цього записати лише передані поля одним параметризованим `UPDATE` в одній транзакції. Список колонок береться лише з білого списку полів схеми.
+   - `change_status`: матриця §6 у вигляді таблиці дозволених переходів. Повтор поточного статусу повертає заявку без змін; заборонений перехід дає `ConflictError("Transition X -> Y is not allowed")`.
+3. **`app/routes.py`.** Додати `PATCH /issues/{issue_id}` і `PATCH /issues/{issue_id}/status`, які викликають ці сервіси. Порядок перевірок із §8 дотримується сам: спочатку валідація тіла (422), потім 404, потім 409.
+4. **`tests/test_issues.py`.** Додати тести з таблиці вище. Після кожної помилки тест повторно читає заявку через `GET` і перевіряє, що дані не змінилися (атомарність).
+5. **Перевірки.** Запустити `python -m pytest -q` і `python -m ruff check app tests --select E4,E7,E9,F,I`.
+
+Буду змінювати лише `app/schemas.py`, `app/services.py`, `app/routes.py` і `tests/test_issues.py`. Тести працюватимуть на тимчасовій базі з `tmp_path` через наявну фікстуру `client`. docs/ не змінюю і git commit не роблю.
+
+Почати реалізацію за цим планом?

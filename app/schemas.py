@@ -4,7 +4,7 @@ Field rules come from docs/requirements.md, section 5.
 """
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StrictInt, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StrictInt, field_validator, model_validator
 
 Status = Literal["OPEN", "IN_PROGRESS", "CLOSED"]
 Priority = Literal["low", "medium", "high"]
@@ -44,6 +44,40 @@ class IssueCreate(StrictModel):
     priority: Priority = "medium"
 
     _title = field_validator("title")(_trimmed_title)
+
+
+NOT_NULLABLE_ON_UPDATE = ("title", "description", "priority")
+
+
+class IssueUpdate(StrictModel):
+    """Partial update (requirements.md, section 7).
+
+    "Field absent" and "field = null" differ: model_fields_set holds only the fields actually sent.
+    Only assignee_id may be null (unassign).
+    """
+
+    title: str | None = None
+    description: str | None = Field(default=None, max_length=DESCRIPTION_MAX)
+    priority: Priority | None = None
+    assignee_id: UserId | None = None
+
+    @field_validator("title")
+    @classmethod
+    def _title(cls, value: str | None) -> str | None:
+        return value if value is None else _trimmed_title(value)
+
+    @model_validator(mode="after")
+    def _non_empty_and_nulls(self) -> "IssueUpdate":
+        if not self.model_fields_set:
+            raise ValueError("request body must contain at least one field to update")
+        for name in NOT_NULLABLE_ON_UPDATE:
+            if name in self.model_fields_set and getattr(self, name) is None:
+                raise ValueError(f"{name} must not be null")
+        return self
+
+
+class StatusChange(StrictModel):
+    status: Status
 
 
 class CommentCreate(StrictModel):
