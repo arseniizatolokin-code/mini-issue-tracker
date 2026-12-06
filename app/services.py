@@ -42,6 +42,12 @@ def get_issue(conn: sqlite3.Connection, issue_id: int) -> dict:
     return dict(row)
 
 
+def matches_status(issue: dict, value: str | None) -> bool:
+    if value is None:
+        return True
+    return issue["status"] == value
+
+
 def list_issues(conn: sqlite3.Connection) -> list[dict]:
     rows = conn.execute("SELECT * FROM issues ORDER BY id").fetchall()
     return [dict(r) for r in rows]
