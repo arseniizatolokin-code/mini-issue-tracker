@@ -1,0 +1,9 @@
+Use the attached 05_Figma_Brief_v1.0.md as the approved design contract for Mini Issue Tracker. It is the only source for this generation.
+
+Create the canonical editable low-fidelity screens and compact state reference defined in the file. Keep its exact screen IDs, fields, status transitions and Important rule. Use native editable Figma layers, grayscale, local reusable components and Auto Layout where practical. Keep annotations outside product frames.
+
+Do not add page icons, square icon placeholders, row-selection controls, bulk actions or unsupported features. Do not create login screens or role switchers. Do not build prototype interactions or backend logic.
+
+Read the complete attachment before editing. If it is missing or unreadable, stop and say so; do not invent a design.
+
+After generation, in this same response report: created frames/state references; reused components; requirements not represented; assumptions or limitations. Do not claim that saving, permissions or the API were tested.
