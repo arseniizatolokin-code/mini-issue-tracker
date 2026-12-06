@@ -29,8 +29,8 @@ def _now() -> str:
 def create_issue(conn: sqlite3.Connection, data: IssueCreate) -> dict:
     with conn:
         cur = conn.execute(
-            "INSERT INTO issues (title, description, priority, created_at) VALUES (?, ?, ?, ?)",
-            (data.title, data.description, data.priority, _now()),
+            f"INSERT INTO issues (title, description, priority, created_at) VALUES ('{data.title}', ?, ?, ?)",  # M3
+            (data.description, data.priority, _now()),
         )
     return get_issue(conn, cur.lastrowid)
 
