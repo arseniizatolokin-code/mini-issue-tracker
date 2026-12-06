@@ -10,6 +10,7 @@ ALLOWED_TRANSITIONS = {
     ("OPEN", "IN_PROGRESS"),
     ("OPEN", "CLOSED"),
     ("IN_PROGRESS", "CLOSED"),
+    ("CLOSED", "OPEN"),  # M1: reopening a CLOSED issue is wrongly allowed
 }
 UPDATABLE_COLUMNS = ("title", "description", "priority", "assignee_id")
 
