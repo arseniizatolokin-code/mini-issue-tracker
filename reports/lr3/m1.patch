@@ -1,0 +1,12 @@
+diff --git a/app/services.py b/app/services.py
+index 200e2b0..d06c5d2 100644
+--- a/app/services.py
++++ b/app/services.py
+@@ -10,6 +10,7 @@ ALLOWED_TRANSITIONS = {
+     ("OPEN", "IN_PROGRESS"),
+     ("OPEN", "CLOSED"),
+     ("IN_PROGRESS", "CLOSED"),
++    ("CLOSED", "OPEN"),  # M1: reopening a CLOSED issue is wrongly allowed
+ }
+ UPDATABLE_COLUMNS = ("title", "description", "priority", "assignee_id")
+ 
