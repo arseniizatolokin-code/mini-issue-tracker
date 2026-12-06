@@ -48,9 +48,17 @@ def matches_status(issue: dict, value: str | None) -> bool:
     return issue["status"] == value
 
 
-def list_issues(conn: sqlite3.Connection) -> list[dict]:
+def matches_priority(issue: dict, value: str | None) -> bool:
+    if value is None:
+        return True
+    return issue["priority"] == value
+
+
+def list_issues(conn: sqlite3.Connection, status: str | None = None, priority: str | None = None) -> list[dict]:
+    """Filters combine with AND; values are already validated by the HTTP layer."""
     rows = conn.execute("SELECT * FROM issues ORDER BY id").fetchall()
-    return [dict(r) for r in rows]
+    issues = [dict(r) for r in rows]
+    return [i for i in issues if matches_status(i, status) and matches_priority(i, priority)]
 
 
 def update_issue(conn: sqlite3.Connection, issue_id: int, data: IssueUpdate) -> dict:

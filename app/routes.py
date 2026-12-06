@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Request
 
 from app import services
 from app.database import connect
-from app.schemas import CommentCreate, IssueCreate, IssueUpdate, StatusChange
+from app.schemas import CommentCreate, IssueCreate, IssueUpdate, Priority, Status, StatusChange
 
 router = APIRouter()
 
@@ -36,8 +36,13 @@ def create_issue(body: IssueCreate, conn: sqlite3.Connection = Depends(get_conn)
 
 
 @router.get("/issues")
-def list_issues(conn: sqlite3.Connection = Depends(get_conn)) -> list[dict]:
-    return services.list_issues(conn)
+def list_issues(
+    status: Status | None = None,
+    priority: Priority | None = None,
+    conn: sqlite3.Connection = Depends(get_conn),
+) -> list[dict]:
+    # Literal query types: unknown value or other case (e.g. "open", "High") -> 422.
+    return services.list_issues(conn, status, priority)
 
 
 @router.get("/issues/{issue_id}")

@@ -1,0 +1,24 @@
+Зріз D (фільтри `GET /issues?status=&priority=`) готовий: pytest і ruff проходять. Нові тести T04–T06 є в загальних 46 passed, окремо їх не запускав. Коміт не робив, `docs/` не змінював.
+
+**Що прочитав:** `docs/api-contract.md` розд. 3.4; `docs/requirements.md` розд. 2.2 (Q-03) і US-03; рядки T04–T06 у `docs/traceability.csv`.
+
+**Що перевіряють тести:**
+- **T04 / AC-03-02:** `status=CLOSED`, коли закритих заявок немає → 200 і `[]`.
+- **T05 / AC-03-03:** `priority=High`, `urgent`, порожнє значення, `status=open`, `DONE`, `priority=HIGH` разом з `status=OPEN` → 422.
+- **T06 / AC-03-01:** чотири заявки `{OPEN, IN_PROGRESS} × {low, high}`; `status=OPEN&priority=high` повертає рівно одну. Окремо перевіряю кожен фільтр і порядок за створенням.
+
+**Зміни (3 файли, +59 / −5):**
+- **`app/services.py`:** додав `matches_priority(issue, value)` за зразком `matches_status`; `matches_status` не змінював. `list_issues` отримала необов'язкові `status` і `priority` і залишає заявки, для яких обидві функції повертають True. SQL-запит лишився той самий, без підстановки рядків.
+- **`app/routes.py`:** `GET /issues` приймає `status: Status | None` і `priority: Priority | None`. Типи взяв із наявних `app/schemas.py`, сам файл не змінював. Недопустиме значення або інший регістр FastAPI відхиляє з кодом 422.
+- **`tests/test_issues.py`:** блок «slice D» із трьома тестами: `test_filter_status_empty_result` (T04), `test_filter_priority_invalid_422` (T05), `test_filters_and_intersection` (T06). Назви збігаються з `docs/traceability.csv`.
+
+Перед запуском переглянув diff: він не торкається файлів поза `tmp_path`, мережі, процесів і не видаляє даних.
+
+**Результати перевірок:**
+- `.venv/Scripts/python.exe -m pytest -q` → **46 passed**, 1 warning. Це попередження StarletteDeprecationWarning про `httpx` у `fastapi/testclient.py`, воно не пов'язане зі зрізом.
+- `.venv/Scripts/python.exe -m ruff check app tests --select E4,E7,E9,F,I` → **All checks passed!**
+
+**Що не зроблено або на ваше рішення:**
+- **Фільтрація в Python, а не в SQL.** `list_issues` читає всі заявки і відбирає їх у пам'яті. Так вимагала умова використати `matches_status` і `matches_priority`. Для ЛР1 без пагінації цього достатньо, а фільтр у `WHERE` був би окремим рішенням.
+- **Порожній `?status=`** повертає 422, як і будь-яке невідоме значення. Контракт про порожній рядок прямо нічого не каже; я вважаю його невідомим значенням.
+- Зміну ще треба переглянути вам: вирішити, чи приймаєте її, і зробити коміт.

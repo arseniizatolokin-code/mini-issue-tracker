@@ -62,6 +62,47 @@ def test_create_rejects_system_and_unknown_fields(client, extra):  # T14 (create
     assert client.get("/issues").json() == []
 
 
+# ---------------------------------------------------------------- slice D
+def test_filter_status_empty_result(client):  # T04, AC-03-02
+    create(client, title="Open issue")
+    r = client.get("/issues", params={"status": "CLOSED"})
+    assert r.status_code == 200
+    assert r.json() == []
+
+
+@pytest.mark.parametrize(
+    "params",
+    [{"priority": "High"}, {"priority": "urgent"}, {"priority": ""},
+     {"status": "open"}, {"status": "DONE"}, {"status": "OPEN", "priority": "HIGH"}],
+)
+def test_filter_priority_invalid_422(client, params):  # T05, AC-03-03
+    create(client)
+    r = client.get("/issues", params=params)
+    assert r.status_code == 422
+    assert "detail" in r.json()
+
+
+def test_filters_and_intersection(client):  # T06, AC-03-01
+    ids = {}
+    for status in ("OPEN", "IN_PROGRESS"):
+        for priority in ("low", "high"):
+            issue = create(client, title=f"{status} {priority}", priority=priority).json()
+            if status != "OPEN":
+                client.patch(f"/issues/{issue['id']}/status", json={"status": status})
+            ids[(status, priority)] = issue["id"]
+
+    r = client.get("/issues", params={"status": "OPEN", "priority": "high"})
+    assert r.status_code == 200
+    assert [i["id"] for i in r.json()] == [ids[("OPEN", "high")]]
+
+    # Each filter alone: intersection is narrower than either; order is creation order.
+    by_priority = client.get("/issues", params={"priority": "high"}).json()
+    assert [i["id"] for i in by_priority] == [ids[("OPEN", "high")], ids[("IN_PROGRESS", "high")]]
+    by_status = client.get("/issues", params={"status": "IN_PROGRESS"}).json()
+    assert [i["id"] for i in by_status] == [ids[("IN_PROGRESS", "low")], ids[("IN_PROGRESS", "high")]]
+    assert len(client.get("/issues").json()) == 4
+
+
 # ---------------------------------------------------------------- slice B
 def patch(client, issue_id, body):
     return client.patch(f"/issues/{issue_id}", json=body)
