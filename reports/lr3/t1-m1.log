@@ -1,0 +1,17 @@
+code=lr3-m1 ad4d97d5b560866d3295658d7783542bb974f404
+tests=2e16bf4e145e2f4611ea31b1825553ee6c42b816 2e16bf4e145e2f4611ea31b1825553ee6c42b816
+
+...................................F........F........                    [100%]
+================================== FAILURES ===================================
+E   assert 200 == 409
+     +  where 200 = <Response [200 OK]>.status_code
+C:\Users\senay\AppData\Local\Temp\claude\s\661215444491\scratchpad\runs\T1-M1\tests\test_issues.py:212: assert 200 == 409
+E   AssertionError: Розбіжності з матрицею розділу 6:
+      CLOSED->OPEN: HTTP 200, очікувався 409; body={"id":7,"title":"Login fails","description":"","status":"OPEN","priority":"medium","assignee_id":null,"created_at":"2026-12-06T18:26:57Z"}
+      CLOSED->OPEN: після GET {'id': 7, 'title': 'Login fails', 'description': '', 'status': 'OPEN', 'priority': 'medium', 'assignee_id': None, 'created_at': '2026-12-06T18:26:57Z'}, очікувалося {'id': 7, 'title': 'Login fails', 'description': '', 'status': 'CLOSED', 'priority': 'medium', 'assignee_id': None, 'created_at': '2026-12-06T18:26:57Z'}
+    assert not ['CLOSED->OPEN: HTTP 200, очікувався 409; body={"id":7,"title":"Login fails","description":"","status":"OPEN","priorit...escription': '', 'status': 'CLOSED', 'priority': 'medium', 'assignee_id': None, 'created_at': '2026-12-06T18:26:57Z'}"]
+C:\Users\senay\AppData\Local\Temp\claude\s\661215444491\scratchpad\runs\T1-M1\tests\test_lr3_ai.py:91: AssertionError: Розбіжності з матрицею розділу 6:
+=========================== short test summary info ===========================
+FAILED tests/test_issues.py::test_closed_cannot_reopen - assert 200 == 409
+FAILED tests/test_lr3_ai.py::test_status_matrix_all_9_pairs - AssertionError:...
+2 failed, 51 passed in 2.46s

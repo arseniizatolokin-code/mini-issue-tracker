@@ -1,0 +1,15 @@
+code=lr3-m2 298cbcefb9611fb63df67d48eb15b14a49328dff
+tests=lab02-implemented 5e48368ace6712af204d662788d1bdf30e5d68ee
+
+........................F.....................                           [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert {'id': 1, 'ti...: 'OPEN', ...} == {'id': 1, 'ti...: 'OPEN', ...}
+      
+      Omitting 6 identical items, use -vv to show
+      Differing items:
+      {'priority': 'high'} != {'priority': 'medium'}
+      Use -v to get more diff
+C:\Users\senay\AppData\Local\Temp\claude\s\661215444491\scratchpad\runs\T0-M2\tests\test_issues.py:146: AssertionError: assert {'id': 1, 'ti...: 'OPEN', ...} == {'id': 1, 'ti...: 'OPEN', ...}
+=========================== short test summary info ===========================
+FAILED tests/test_issues.py::test_patch_atomic_on_invalid_assignee - Assertio...
+1 failed, 45 passed in 1.98s

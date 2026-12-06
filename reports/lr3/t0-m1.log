@@ -1,0 +1,11 @@
+code=lr3-m1 ad4d97d5b560866d3295658d7783542bb974f404
+tests=lab02-implemented 5e48368ace6712af204d662788d1bdf30e5d68ee
+
+...................................F..........                           [100%]
+================================== FAILURES ===================================
+E   assert 200 == 409
+     +  where 200 = <Response [200 OK]>.status_code
+C:\Users\senay\AppData\Local\Temp\claude\s\661215444491\scratchpad\runs\T0-M1\tests\test_issues.py:212: assert 200 == 409
+=========================== short test summary info ===========================
+FAILED tests/test_issues.py::test_closed_cannot_reopen - assert 200 == 409
+1 failed, 45 passed in 1.99s

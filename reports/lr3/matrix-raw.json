@@ -1,0 +1,69 @@
+[
+ [
+  "T0",
+  "R0",
+  "46 passed in 2.08s",
+  [],
+  3.0237048999988474
+ ],
+ [
+  "T0",
+  "M1",
+  "1 failed, 45 passed in 1.99s",
+  [
+   "tests/test_issues.py::test_closed_cannot_reopen"
+  ],
+  2.9917492999957176
+ ],
+ [
+  "T0",
+  "M2",
+  "1 failed, 45 passed in 1.98s",
+  [
+   "tests/test_issues.py::test_patch_atomic_on_invalid_assignee"
+  ],
+  2.9974475000053644
+ ],
+ [
+  "T0",
+  "M3",
+  "46 passed in 1.97s",
+  [],
+  2.9927824000042165
+ ],
+ [
+  "T1",
+  "R0",
+  "53 passed in 2.49s",
+  [],
+  3.481632199996966
+ ],
+ [
+  "T1",
+  "M1",
+  "2 failed, 51 passed in 2.46s",
+  [
+   "tests/test_issues.py::test_closed_cannot_reopen",
+   "tests/test_lr3_ai.py::test_status_matrix_all_9_pairs"
+  ],
+  3.4695658999989973
+ ],
+ [
+  "T1",
+  "M2",
+  "1 failed, 52 passed in 2.45s",
+  [
+   "tests/test_issues.py::test_patch_atomic_on_invalid_assignee"
+  ],
+  3.451034099998651
+ ],
+ [
+  "T1",
+  "M3",
+  "1 failed, 52 passed in 2.46s",
+  [
+   "tests/test_lr3_ai.py::test_create_title_exact_roundtrip[O'Brien]"
+  ],
+  3.4714603000029456
+ ]
+]

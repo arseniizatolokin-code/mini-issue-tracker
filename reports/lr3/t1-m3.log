@@ -1,0 +1,10 @@
+code=lr3-m3 07063a6a25c6e0bfa4614a7fd1fdd522782ff65c
+tests=2e16bf4e145e2f4611ea31b1825553ee6c42b816 2e16bf4e145e2f4611ea31b1825553ee6c42b816
+
+.............................................F.......                    [100%]
+================================== FAILURES ===================================
+E   sqlite3.OperationalError: near "Brien": syntax error
+C:\Users\senay\AppData\Local\Temp\claude\s\661215444491\scratchpad\runs\T1-M3\app\services.py:31: sqlite3.OperationalError: near "Brien": syntax error
+=========================== short test summary info ===========================
+FAILED tests/test_lr3_ai.py::test_create_title_exact_roundtrip[O'Brien] - sql...
+1 failed, 52 passed in 2.46s
