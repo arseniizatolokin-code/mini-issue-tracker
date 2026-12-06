@@ -1,0 +1,62 @@
+[
+  {
+    "prompt": "Додай PATCH /issues/{id}/status за таблицею станів",
+    "expected": true,
+    "skill_used": true,
+    "skills": [
+      "tracker-slice"
+    ],
+    "model": "claude-opus-5-5",
+    "seconds": 8,
+    "exit": 1
+  },
+  {
+    "prompt": "Тест T10 падає: CLOSED -> OPEN повертає 200. Виправ",
+    "expected": true,
+    "skill_used": true,
+    "skills": [
+      "tracker-slice"
+    ],
+    "model": "claude-opus-5-5",
+    "seconds": 9,
+    "exit": 1
+  },
+  {
+    "prompt": "Реалізуй додавання коментаря до заявки",
+    "expected": true,
+    "skill_used": true,
+    "skills": [
+      "tracker-slice"
+    ],
+    "model": "claude-opus-5-5",
+    "seconds": 7,
+    "exit": 1
+  },
+  {
+    "prompt": "Поясни, чим 409 відрізняється від 422",
+    "expected": false,
+    "skill_used": false,
+    "skills": [],
+    "model": "claude-opus-5-5",
+    "seconds": 15,
+    "exit": 0
+  },
+  {
+    "prompt": "Онови README: додай команди запуску",
+    "expected": false,
+    "skill_used": false,
+    "skills": [],
+    "model": "claude-opus-5-5",
+    "seconds": 8,
+    "exit": 1
+  },
+  {
+    "prompt": "Як створити віртуальне середовище у Windows?",
+    "expected": false,
+    "skill_used": false,
+    "skills": [],
+    "model": "claude-opus-5-5",
+    "seconds": 12,
+    "exit": 0
+  }
+]
