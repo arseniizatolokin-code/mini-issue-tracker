@@ -1,0 +1,40 @@
+### M1 fix (lr3-m1-fix). Before patch (target test on M1 with T1):
+client = <starlette.testclient.TestClient object at 0x0000020EB6826CF0>
+
+    def test_closed_cannot_reopen(client):  # T10, AC-05-02
+        issue = create(client).json()
+        assert set_status(client, issue["id"], "CLOSED").status_code == 200
+        for status in ("OPEN", "IN_PROGRESS"):
+            r = set_status(client, issue["id"], status)
+>           assert r.status_code == 409
+E           assert 200 == 409
+E            +  where 200 = <Response [200 OK]>.status_code
+
+tests\test_issues.py:212: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_issues.py::test_closed_cannot_reopen - assert 200 == 409
+1 failed in 0.30s
+
+### After patch: target test, run 1 and 2
+1 passed in 0.10s
+1 passed in 0.10s
+### Full T1
+53 passed in 2.46s
+### ruff
+All checks passed!
+### control request
+PATCH CLOSED->OPEN: 409 | GET status: CLOSED
+### diff
+diff --git a/app/services.py b/app/services.py
+index d06c5d2..200e2b0 100644
+--- a/app/services.py
++++ b/app/services.py
+@@ -10,7 +10,6 @@ ALLOWED_TRANSITIONS = {
+     ("OPEN", "IN_PROGRESS"),
+     ("OPEN", "CLOSED"),
+     ("IN_PROGRESS", "CLOSED"),
+-    ("CLOSED", "OPEN"),  # M1: reopening a CLOSED issue is wrongly allowed
+ }
+ UPDATABLE_COLUMNS = ("title", "description", "priority", "assignee_id")
+ 
+m1fix=665c215863fc6dcd84d8484e0fc92ea0b0e0bfca

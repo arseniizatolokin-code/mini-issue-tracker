@@ -18,3 +18,8 @@ FR-06,US-07,AC-07-01; AC-07-02,schemas.CommentCreate; services.add_comment,POST 
 FR-06,US-07,AC-07-03; AC-07-04,services.add_comment,POST /issues/{id}/comments,tests/test_comments.py::test_comment_unknown_issue_and_closed,T12,C
 FR-07,US-01,AC-01-04,database.py; main.create_app,POST /issues; GET /issues/{id},tests/test_issues.py::test_data_persists_after_restart,T13,A
 FR-08,US-08,(future),classifier.py (ЛР4),— (ЛР4),— (not implemented),—,—
+FR-04,US-05,AC-05-01; AC-05-02; AC-05-03,services.change_status,PATCH /issues/{id}/status,tests/test_lr3_ai.py::test_status_matrix_all_9_pairs,T09; T10,B
+FR-01,US-01,AC-01-01,services.create_issue,POST /issues; GET /issues/{id},tests/test_lr3_ai.py::test_create_title_exact_roundtrip,T01,A
+FR-01,US-01,AC-01-02 (контракт 5.2: description),schemas.IssueCreate,POST /issues,tests/test_lr3_ai.py::test_description_boundary,T02,A
+FR-06,US-07,AC-07-04,services.add_comment,POST /issues/{id}/comments; GET /issues/{id}/comments,tests/test_lr3_ai.py::test_comment_on_closed_issue_allowed,T12,C
+FR-06,US-07,AC-07-01 (межа 1000),schemas.CommentCreate,POST /issues/{id}/comments,tests/test_lr3_student.py::test_comment_exactly_1000_chars_accepted,T11,C

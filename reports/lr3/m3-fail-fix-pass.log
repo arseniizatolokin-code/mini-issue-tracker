@@ -1,0 +1,37 @@
+### M3 fix (lr3-m3-fix). Before patch (target test on M3 with T1):
+                (data.description, data.priority, _now()),
+            )
+E           sqlite3.OperationalError: near "Brien": syntax error
+
+app\services.py:31: OperationalError
+=========================== short test summary info ===========================
+FAILED tests/test_lr3_ai.py::test_create_title_exact_roundtrip[O'Brien] - sql...
+1 failed, 1 passed in 0.48s
+
+### After patch: target test, run 1 and 2
+2 passed in 0.10s
+2 passed in 0.10s
+### Full T1
+53 passed in 2.41s
+### ruff
+All checks passed!
+### control request
+POST 'Save button': 201 | GET title: 'Save button'
+POST "O'Brien": 201 | GET title: "O'Brien"
+### diff
+diff --git a/app/services.py b/app/services.py
+index 2d13002..200e2b0 100644
+--- a/app/services.py
++++ b/app/services.py
+@@ -29,8 +29,8 @@ def _now() -> str:
+ def create_issue(conn: sqlite3.Connection, data: IssueCreate) -> dict:
+     with conn:
+         cur = conn.execute(
+-            f"INSERT INTO issues (title, description, priority, created_at) VALUES ('{data.title}', ?, ?, ?)",  # M3
+-            (data.description, data.priority, _now()),
++            "INSERT INTO issues (title, description, priority, created_at) VALUES (?, ?, ?, ?)",
++            (data.title, data.description, data.priority, _now()),
+         )
+     return get_issue(conn, cur.lastrowid)
+ 
+m3fix=3f3f029de89f149e2387450dcfc9f7553c511e80

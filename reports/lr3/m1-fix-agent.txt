@@ -1,0 +1,53 @@
+Tools: 
+- Skill tracker-slice
+- Read \scratchpad\wt\m1fix\.claude\skills\tracker-slice\references\slices.md
+- Grep 
+- Grep 
+- Read a\Local\Temp\claude\s\661215444491\scratchpad\wt\m1fix\app\services.py
+- Edit a\Local\Temp\claude\s\661215444491\scratchpad\wt\m1fix\app\services.py
+- PowerShell git --no-pager diff
+- PowerShell .venv/Scripts/python.exe -m pytest -q
+- PowerShell .venv/Scripts/python.exe -m ruff check app tests --select E4,E7,E9,F,I
+
+=== Agent answer ===
+Ваша гіпотеза підтвердилась: у таблиці дозволених переходів був зайвий перехід `CLOSED -> OPEN`. Я його прибрав, після цього T10 і решта тестів проходять.
+
+**Зріз:** B (зміни й стани).
+
+**Прочитані розділи docs/:**
+- `requirements.md`, розділ 6: у матриці статусів переходи з `CLOSED` в `OPEN` і в `IN_PROGRESS` заборонені, а повтор `CLOSED` означає «без змін» (Q-04).
+- `requirements.md`, розділ 8: конфлікт стану повертає 409.
+- `requirements.md`: критерії AC-05-01…AC-05-04.
+- `api-contract.md`, розділ 3.7: там прямо наведено приклад `409 {"detail": "Transition CLOSED -> OPEN is not allowed"}`.
+
+**Перевірки:** головна — T10 / AC-05-02. Щоб переконатися, що решта не зламалась, — T07, T08, T09, T14, AC-05-01 і AC-05-03.
+
+**Причина:** у `app/services.py` в списку `ALLOWED_TRANSITIONS` була пара `("CLOSED", "OPEN")`, якої за контрактом бути не повинно. Тому запит `CLOSED -> OPEN` записував новий статус і повертав 200.
+- `CLOSED -> IN_PROGRESS` цієї пари не має, тож уже правильно відхилявся з 409.
+- Повтор `CLOSED -> CLOSED` перевіряється окремо, раніше за цей список, тому зміна його не зачіпає.
+
+**План (ви підтвердили заздалегідь):**
+1. Прибрати цю пару з `ALLOWED_TRANSITIONS` у бізнес-правилах (`services.py`).
+2. Тести не змінювати: T10 уже перевіряє AC-05-02.
+3. Запустити pytest і ruff.
+
+**Diff:**
+```diff
+--- a/app/services.py
++++ b/app/services.py
+@@ ALLOWED_TRANSITIONS = {
+     ("OPEN", "IN_PROGRESS"),
+     ("OPEN", "CLOSED"),
+     ("IN_PROGRESS", "CLOSED"),
+-    ("CLOSED", "OPEN"),  # M1: reopening a CLOSED issue is wrongly allowed
+ }
+```
+Змінено лише цей рядок у `app/`. Файли поза `tmp_path`, мережу, запуск процесів і видалення даних diff не зачіпає.
+
+**Результати перевірок (запущено з кореня worktree):**
+- `.venv/Scripts/python.exe -m pytest -q`: **53 passed**, 1 warning. Попередження — про застарілість httpx у starlette, до цієї зміни не стосується.
+- `.venv/Scripts/python.exe -m ruff check app tests --select E4,E7,E9,F,I`: **All checks passed!**
+
+**Що не зроблено або потребує вашого рішення:**
+- Мені відмовили в дозволі на `git diff`, тому я не звірив diff із git. Наведений вище diff відповідає моїй єдиній правці (`Edit`), але перед прийняттям перегляньте його самі: `git diff`.
+- Коміт не робив, як ви просили. Чи приймати зміну — вирішувати вам.
