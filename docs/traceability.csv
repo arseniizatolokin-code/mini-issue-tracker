@@ -1,20 +1,20 @@
-FR,User story,Acceptance criteria,Component,API,Future test,Scenario,Slice
-FR-01,US-01,AC-01-01,schemas.IssueCreate; services.create_issue,POST /issues,test_create_minimal_defaults,T01,A
-FR-01,US-01,AC-01-02,schemas.IssueCreate,POST /issues,test_title_length_boundaries,T02,A
-FR-01,US-01,AC-01-03,schemas.IssueCreate,POST /issues,test_create_rejects_system_and_unknown_fields,T14,A
-FR-02,US-02,AC-02-01; AC-02-02; AC-02-03,services.get_issue; services.list_issues,GET /issues; GET /issues/{id},test_list_and_detail_unknown_404,T03,A
-FR-02,US-03,AC-03-02,services.list_issues,GET /issues?status=,test_filter_status_empty_result,T04,D
-FR-02,US-03,AC-03-03,routes (query enums),GET /issues?priority=,test_filter_priority_invalid_422,T05,D
-FR-02,US-03,AC-03-01,services.list_issues,GET /issues?status=&priority=,test_filters_and_intersection,T06,D
-FR-03,US-04,AC-04-01; AC-04-03,schemas.IssueUpdate; services.update_issue,PATCH /issues/{id},test_patch_partial_and_null_rules,T07,B
-FR-03,US-04,AC-04-02,services.update_issue,PATCH /issues/{id},test_patch_atomic_on_invalid_assignee,T07,B
-FR-03,US-04,AC-04-03,schemas.IssueUpdate,PATCH /issues/{id},test_patch_empty_unknown_status_422,T14,B
-FR-03,US-04,AC-04-04,services.update_issue,PATCH /issues/{id},test_patch_closed_issue_409,T10,B
-FR-04,US-05,AC-05-01; AC-05-03,services.change_status,PATCH /issues/{id}/status,test_status_allowed_and_repeat,T09,B
-FR-04,US-05,AC-05-02,services.change_status,PATCH /issues/{id}/status,test_closed_cannot_reopen,T10,B
-FR-04,US-05,AC-05-04,schemas.StatusChange,PATCH /issues/{id}/status,test_status_invalid_value_422,T09,B
-FR-05,US-06,AC-06-01; AC-06-02; AC-06-03,schemas.IssueUpdate; services.update_issue,PATCH /issues/{id},test_assign_unassign_unknown,T08,B
-FR-06,US-07,AC-07-01; AC-07-02,schemas.CommentCreate; services.add_comment,POST /issues/{id}/comments; GET /issues/{id}/comments,test_comment_valid_and_empty,T11,C
-FR-06,US-07,AC-07-03; AC-07-04,services.add_comment,POST /issues/{id}/comments,test_comment_unknown_issue_and_closed,T12,C
-FR-07,US-01,AC-01-04,database.py; main.create_app,POST /issues; GET /issues/{id},test_data_persists_after_restart,T13,A
+FR,User story,Acceptance criteria,Component,API,Test,Scenario,Slice
+FR-01,US-01,AC-01-01,schemas.IssueCreate; services.create_issue,POST /issues,tests/test_issues.py::test_create_minimal_defaults,T01,A
+FR-01,US-01,AC-01-02,schemas.IssueCreate,POST /issues,tests/test_issues.py::test_title_length_boundaries,T02,A
+FR-01,US-01,AC-01-03,schemas.IssueCreate,POST /issues,tests/test_issues.py::test_create_rejects_system_and_unknown_fields,T14,A
+FR-02,US-02,AC-02-01; AC-02-02; AC-02-03,services.get_issue; services.list_issues,GET /issues; GET /issues/{id},tests/test_issues.py::test_list_and_detail_unknown_404,T03,A
+FR-02,US-03,AC-03-02,services.list_issues,GET /issues?status=,tests/test_issues.py::test_filter_status_empty_result,T04,D
+FR-02,US-03,AC-03-03,routes (query enums),GET /issues?priority=,tests/test_issues.py::test_filter_priority_invalid_422,T05,D
+FR-02,US-03,AC-03-01,services.list_issues,GET /issues?status=&priority=,tests/test_issues.py::test_filters_and_intersection,T06,D
+FR-03,US-04,AC-04-01; AC-04-03,schemas.IssueUpdate; services.update_issue,PATCH /issues/{id},tests/test_issues.py::test_patch_partial_and_null_rules,T07,B
+FR-03,US-04,AC-04-02,services.update_issue,PATCH /issues/{id},tests/test_issues.py::test_patch_atomic_on_invalid_assignee,T07,B
+FR-03,US-04,AC-04-03,schemas.IssueUpdate,PATCH /issues/{id},tests/test_issues.py::test_patch_empty_unknown_status_422,T14,B
+FR-03,US-04,AC-04-04,services.update_issue,PATCH /issues/{id},tests/test_issues.py::test_patch_closed_issue_409,T10,B
+FR-04,US-05,AC-05-01; AC-05-03,services.change_status,PATCH /issues/{id}/status,tests/test_issues.py::test_status_allowed_and_repeat,T09,B
+FR-04,US-05,AC-05-02,services.change_status,PATCH /issues/{id}/status,tests/test_issues.py::test_closed_cannot_reopen,T10,B
+FR-04,US-05,AC-05-04,schemas.StatusChange,PATCH /issues/{id}/status,tests/test_issues.py::test_status_invalid_value_422,T09,B
+FR-05,US-06,AC-06-01; AC-06-02; AC-06-03,schemas.IssueUpdate; services.update_issue,PATCH /issues/{id},tests/test_issues.py::test_assign_unassign_unknown,T08,B
+FR-06,US-07,AC-07-01; AC-07-02,schemas.CommentCreate; services.add_comment,POST /issues/{id}/comments; GET /issues/{id}/comments,tests/test_comments.py::test_comment_valid_and_empty,T11,C
+FR-06,US-07,AC-07-03; AC-07-04,services.add_comment,POST /issues/{id}/comments,tests/test_comments.py::test_comment_unknown_issue_and_closed,T12,C
+FR-07,US-01,AC-01-04,database.py; main.create_app,POST /issues; GET /issues/{id},tests/test_issues.py::test_data_persists_after_restart,T13,A
 FR-08,US-08,(future),classifier.py (ЛР4),— (ЛР4),— (not implemented),—,—
