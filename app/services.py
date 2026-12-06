@@ -14,6 +14,10 @@ ALLOWED_TRANSITIONS = {
 UPDATABLE_COLUMNS = ("title", "description", "priority", "assignee_id")
 
 
+class InvalidInputError(Exception):
+    pass
+
+
 class NotFoundError(Exception):
     """Requested issue does not exist (-> 404)."""
 
@@ -67,12 +71,13 @@ def update_issue(conn: sqlite3.Connection, issue_id: int, data: IssueUpdate) -> 
     if issue["status"] == "CLOSED":
         raise ConflictError(f"Issue {issue_id} is CLOSED and cannot be edited")
     # Merge sent fields into the current row and write all columns with one fixed, parameterized UPDATE.
-    merged = {c: issue[c] for c in UPDATABLE_COLUMNS} | data.model_dump(exclude_unset=True)
-    with conn:
-        conn.execute(
-            "UPDATE issues SET title = ?, description = ?, priority = ?, assignee_id = ? WHERE id = ?",
-            (*(merged[c] for c in UPDATABLE_COLUMNS), issue_id),
-        )
+    # M2: one UPDATE + commit per field; a later failing field leaves earlier ones saved.
+    for column, value in data.model_dump(exclude_unset=True).items():
+        try:
+            with conn:
+                conn.execute(f"UPDATE issues SET {column} = ? WHERE id = ?", (value, issue_id))
+        except sqlite3.IntegrityError as exc:
+            raise InvalidInputError(f"{column}: {exc}") from exc
     return get_issue(conn, issue_id)
 
 

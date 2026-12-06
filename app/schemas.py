@@ -59,7 +59,7 @@ class IssueUpdate(StrictModel):
     title: str | None = None
     description: str | None = Field(default=None, max_length=DESCRIPTION_MAX)
     priority: Priority | None = None
-    assignee_id: UserId | None = None
+    assignee_id: StrictInt | None = None  # M2: existence no longer validated before writing
 
     @field_validator("title")
     @classmethod
