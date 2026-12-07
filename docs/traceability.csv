@@ -17,9 +17,16 @@ FR-05,US-06,AC-06-01; AC-06-02; AC-06-03,schemas.IssueUpdate; services.update_is
 FR-06,US-07,AC-07-01; AC-07-02,schemas.CommentCreate; services.add_comment,POST /issues/{id}/comments; GET /issues/{id}/comments,tests/test_comments.py::test_comment_valid_and_empty,T11,C
 FR-06,US-07,AC-07-03; AC-07-04,services.add_comment,POST /issues/{id}/comments,tests/test_comments.py::test_comment_unknown_issue_and_closed,T12,C
 FR-07,US-01,AC-01-04,database.py; main.create_app,POST /issues; GET /issues/{id},tests/test_issues.py::test_data_persists_after_restart,T13,A
-FR-08,US-08,(future),classifier.py (ЛР4),— (ЛР4),— (not implemented),—,—
 FR-04,US-05,AC-05-01; AC-05-02; AC-05-03,services.change_status,PATCH /issues/{id}/status,tests/test_lr3_ai.py::test_status_matrix_all_9_pairs,T09; T10,B
 FR-01,US-01,AC-01-01,services.create_issue,POST /issues; GET /issues/{id},tests/test_lr3_ai.py::test_create_title_exact_roundtrip,T01,A
 FR-01,US-01,AC-01-02 (контракт 5.2: description),schemas.IssueCreate,POST /issues,tests/test_lr3_ai.py::test_description_boundary,T02,A
 FR-06,US-07,AC-07-04,services.add_comment,POST /issues/{id}/comments; GET /issues/{id}/comments,tests/test_lr3_ai.py::test_comment_on_closed_issue_allowed,T12,C
 FR-06,US-07,AC-07-01 (межа 1000),schemas.CommentCreate,POST /issues/{id}/comments,tests/test_lr3_student.py::test_comment_exactly_1000_chars_accepted,T11,C
+FR-08,US-08,AC-08-01,"triage.RuleBasedClassifier; TriageService","POST /issues/{id}/triage","tests/test_lr4_triage.py::test_disabled_mode_d01_uses_rules_and_no_provider_calls",LR4,E
+FR-08,US-08,AC-08-02,"routes.triage_issue (get_issue first)","POST /issues/{id}/triage","tests/test_lr4_triage.py::test_unknown_issue_404_before_provider",LR4,E
+FR-08,US-08,AC-08-03,"triage.Suggestion; TriageService._basic","POST /issues/{id}/triage","tests/test_lr4_triage.py::test_valid_mock_answer_returned_with_metadata",LR4,E
+FR-08,US-08,AC-08-04,"TriageService (needs_review=true)","POST /issues/{id}/triage","tests/test_lr4_triage.py::test_tri03_wrong_labels_in_valid_format_reach_user_for_review",LR4,E
+FR-08,US-08,AC-08-05,"TriageService._ask (4096 B) + Suggestion; fallback","POST /issues/{id}/triage","tests/test_lr4_triage.py::test_invalid_output_falls_back_to_rules; test_response_over_4096_bytes_rejected_before_parsing; test_timeout_and_unavailable_fall_back_after_one_call",LR4,E
+FR-08,US-08,AC-08-06,"TriageService reads only","POST /issues/{id}/triage","tests/test_lr4_triage.py::triage() helper in every API test; tests/test_lr4_agent.py::call() helper",LR4,E
+FR-08,US-08,AC-08-07,"services.update_issue","POST /issues/{id}/triage; PATCH /issues/{id}","tests/test_lr4_skill.py::test_accepted_priority_applied_only_by_patch",LR4,E
+FR-08,US-08,AC-08-08,"TriageService._agent; ReadCard/Finish","POST /issues/{id}/triage (algorithm=agent)","tests/test_lr4_agent.py::test_tri03_finish_at_once; test_tri13_lookup_card_then_finish; test_second_lookup_rejected_no_third_call",LR4,E

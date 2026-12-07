@@ -1,0 +1,93 @@
+
+=== TRI-03: правильна відповідь (algorithm=basic, provider=mock) ===
+{
+  "issue_id": 1,
+  "suggestion": {
+    "category": "frontend",
+    "priority": "low",
+    "summary": "Колір рамки відрізняється від макета, кнопка працює."
+  },
+  "source": "mock",
+  "fallback_used": false,
+  "error_code": null,
+  "needs_review": true,
+  "retrieved_card_ids": [
+    "C-FRONTEND"
+  ],
+  "latency_ms": 0.237
+}
+provider calls: 1; issue and comments unchanged: True
+
+=== TRI-03: пошкоджений JSON (algorithm=basic, provider=mock) ===
+{
+  "issue_id": 1,
+  "suggestion": {
+    "category": "frontend",
+    "priority": "low",
+    "summary": "Колір рамки кнопки відрізняється від макета. Кнопка та всі інші функції працюють."
+  },
+  "source": "rule_based",
+  "fallback_used": true,
+  "error_code": "invalid_output",
+  "needs_review": true,
+  "retrieved_card_ids": [
+    "C-FRONTEND"
+  ],
+  "latency_ms": 0.154
+}
+provider calls: 1; issue and comments unchanged: True
+
+=== TRI-03: тайм-аут (algorithm=basic, provider=mock) ===
+{
+  "issue_id": 1,
+  "suggestion": {
+    "category": "frontend",
+    "priority": "low",
+    "summary": "Колір рамки кнопки відрізняється від макета. Кнопка та всі інші функції працюють."
+  },
+  "source": "rule_based",
+  "fallback_used": true,
+  "error_code": "timeout",
+  "needs_review": true,
+  "retrieved_card_ids": [
+    "C-FRONTEND"
+  ],
+  "latency_ms": 0.116
+}
+provider calls: 1; issue and comments unchanged: True
+
+=== TRI-03: агент одразу завершує (finish) (algorithm=agent, provider=mock) ===
+{
+  "issue_id": 1,
+  "suggestion": {
+    "category": "frontend",
+    "priority": "low",
+    "summary": "Колір рамки відрізняється від макета, кнопка працює."
+  },
+  "source": "mock",
+  "fallback_used": false,
+  "error_code": null,
+  "needs_review": true,
+  "retrieved_card_ids": [],
+  "latency_ms": 0.25
+}
+provider calls: 1; issue and comments unchanged: True
+
+=== TRI-13: агент читає картку C-ACCOUNT, потім finish (algorithm=agent, provider=mock) ===
+{
+  "issue_id": 1,
+  "suggestion": {
+    "category": "account",
+    "priority": "high",
+    "summary": "Користувач бачить чужі приватні заявки."
+  },
+  "source": "mock",
+  "fallback_used": false,
+  "error_code": null,
+  "needs_review": true,
+  "retrieved_card_ids": [
+    "C-ACCOUNT"
+  ],
+  "latency_ms": 0.099
+}
+provider calls: 2; issue and comments unchanged: True

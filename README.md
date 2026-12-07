@@ -79,3 +79,18 @@ Agent Skill: `.agents/skills/tracker-slice/` (основна копія); `.clau
 Прогін `rules-v2`: 20/20. Але v2 налаштовано за помилками на тих самих 20 заявках, тож це вже не незалежна оцінка: чесна оцінка якості — `rules-v1`.
 
 **Оцінювання:** `.venv\Scripts\python.exe scripts\evaluate_triage.py --run-id rules-v2` → `reports/lr4/run-*.jsonl`, `metrics-*.json`.
+
+**Команди ЛР4 (без мережі):**
+```powershell
+.venv\Scripts\python.exe -m pytest -q
+.venv\Scripts\python.exe scripts\evaluate_triage.py --run-id rules-v2
+.venv\Scripts\python.exe scripts\lr4_experiments.py
+.venv\Scripts\python.exe scripts\demo_triage.py basic
+.venv\Scripts\python.exe scripts\demo_triage.py agent
+```
+- `pytest`: T1 із ЛР3 разом із тестами ЛР4 (`tests/test_lr4_*.py`) — 98 тестів.
+- `evaluate_triage.py`: правила й пошук карток на 20 контрольних заявках.
+- `lr4_experiments.py`: A1–A4, п'ять підсумків, базовий режим проти агента (MockLLM).
+- `demo_triage.py`: демонстрація для захисту. Агентний режим вмикається перемикачем `agent` у скрипті, а в застосунку — змінною `TRIAGE_ALGORITHM=agent`.
+
+**Обмеження пошуку:** ключові слова — початки слів без морфології: «вхід» не збігається з «входу». Реальну LLM не підключали.
