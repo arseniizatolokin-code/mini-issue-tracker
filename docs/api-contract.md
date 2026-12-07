@@ -145,3 +145,33 @@ POST /issues/999/comments
 ### 3.9. `GET /issues/{id}/comments`
 
 - **Успіх:** 200, масив коментарів у порядку створення; без коментарів — `[]`. Немає заявки — 404.
+
+### 3.10. `POST /issues/{id}/triage` (ЛР4, FR-08)
+
+Тіло запиту не потрібне. Маршрут лише читає заявку; її поля й коментарі не змінюються.
+
+- **Немає заявки:** 404 `{"detail": "Issue 999 not found"}`, провайдера не викликано.
+- **Наявна заявка:** завжди 200 (і при збої провайдера — тоді порада за правилами).
+
+```json
+{
+  "issue_id": 1,
+  "suggestion": {"category": "frontend", "priority": "low", "summary": "Колір рамки кнопки відрізняється від макета. Кнопка та всі інші функції працюють."},
+  "source": "rule_based",
+  "fallback_used": true,
+  "error_code": "disabled",
+  "needs_review": true,
+  "retrieved_card_ids": [],
+  "latency_ms": 0.21
+}
+```
+
+| Поле | Значення |
+|---|---|
+| `source` | `llm`, `mock` або `rule_based` — джерело фінальної поради |
+| `fallback_used`, `error_code` | `false`/`null` при успіху провайдера; інакше `true` і `timeout` / `invalid_output` / `unavailable` / `disabled` |
+| `needs_review` | завжди `true` |
+| `retrieved_card_ids` | картки, тексти яких справді передано провайдеру (`[]`, якщо жодного) |
+| `latency_ms` | виміряний час обробки, ≥ 0 |
+
+Перевірка відповіді провайдера: розмір ≤ 4096 байтів UTF-8 (до розбору JSON), потім `Suggestion` (Pydantic, `strict`, `extra="forbid"`): `category` ∈ {frontend, backend, account, other}, `priority` ∈ {low, medium, high}, `summary` 1–160 символів після обрізання пробілів.

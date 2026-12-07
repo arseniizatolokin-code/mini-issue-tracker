@@ -33,3 +33,11 @@
 - Читати: docs/api-contract.md — 3.4 GET /issues, параметри status і priority; docs/requirements.md — розд. 2.2 (Q-03)
 - Критерії: docs/requirements.md — US-03 (AC-03-01…AC-03-03)
 - Сценарії: T04, T05, T06
+
+## E. Рекомендація FR-08 (ЛР4)
+- Код (app/): triage.py, routes.py (маршрут triage), main.py (налаштування провайдера)
+- Тести (tests/): test_lr4_triage.py, test_lr4_agent.py; новий тест — окремим файлом tests/test_lr4_*.py
+- Читати: docs/api-contract.md — 3.10 POST /issues/{id}/triage, 3.6 PATCH /issues/{id};
+  docs/requirements.md — US-08 (AC-08-01…AC-08-08)
+- Критерії: docs/requirements.md — US-08 (AC-08-01…AC-08-08)
+- Обмеження: провайдер у тестах — лише MockLLM з app/triage.py; без мережі; маршрут triage не змінює заявку
