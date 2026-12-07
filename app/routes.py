@@ -68,3 +68,10 @@ def add_comment(issue_id: int, body: CommentCreate, conn: sqlite3.Connection = D
 @router.get("/issues/{issue_id}/comments")
 def list_comments(issue_id: int, conn: sqlite3.Connection = Depends(get_conn)) -> list[dict]:
     return services.list_comments(conn, issue_id)
+
+
+@router.post("/issues/{issue_id}/triage")
+def triage_issue(issue_id: int, request: Request, conn: sqlite3.Connection = Depends(get_conn)) -> dict:
+    """FR-08: advice only (needs_review=true); the issue and its comments are not changed."""
+    issue = services.get_issue(conn, issue_id)  # 404 before any provider call
+    return request.app.state.triage.triage(issue).public()
