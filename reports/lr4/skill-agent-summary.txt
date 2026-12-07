@@ -1,0 +1,46 @@
+TOOL Skill {"skill": "tracker-slice", "args": "зріз E (Рекомендація FR-08): один тест AC-08-07 у tests/test_lr4_skill.py"}
+TOOL Grep {"pattern": "E|FR-08", "path": "E:\\Штучний інтелект у програмній інжен\\mini-issue-tracker\\.claude\\skills\\tracker-slice\\references\\slices.md", "output_mode": "content", "-C": 8}
+TOOL Glob {"pattern": "tests/*.py"}
+TOOL Grep {"pattern": "^#+ .*(3\\.10|3\\.6)", "path": "E:\\Штучний інтелект у програмній інжен\\mini-issue-tracker\\docs\\api-contract.md", "output_mode": "content"}
+TOOL Grep {"pattern": "US-08|AC-08", "path": "E:\\Штучний інтелект у програмній інжен\\mini-issue-tracker\\docs\\requirements.md", "output_mode": "content", "-A": 3}
+TOOL Read {"file_path": "E:\\Штучний інтелект у програмній інжен\\mini-issue-tracker\\tests\\test_lr4_triage.py"}
+TOOL Read {"file_path": "E:\\Штучний інтелект у програмній інжен\\mini-issue-tracker\\tests\\conftest.py"}
+TOOL Read {"file_path": "E:\\Штучний інтелект у програмній інжен\\mini-issue-tracker\\docs\\api-contract.md", "offset": 90, "limit": 110}
+TOOL Write {"file_path": "E:\\Штучний інтелект у програмній інжен\\mini-issue-tracker\\tests\\test_lr4_skill.py", "content": "\"\"\"LR4, FR-08: the user accepts the recommended priority explicitly via PATCH (AC-
+TOOL PowerShell {"command": ".venv/Scripts/python.exe -m pytest -q", "description": "Run pytest"}
+TOOL_ERROR This PowerShell command contains multiple operations. The following part requires approval: .venv/Scripts/python.exe -m pytest -q
+TOOL PowerShell {"command": ".venv/Scripts/python.exe -m ruff check app tests --select E4,E7,E9,F,I", "description": "Run ruff"}
+TOOL_ERROR This PowerShell command contains multiple operations. The following part requires approval: .venv/Scripts/python.exe -m ruff check app tests --select E4,E7,E9,F,I
+TOOL PowerShell {"command": "& \".\\.venv\\Scripts\\python.exe\" -m pytest -q", "description": "Run pytest via venv interpreter"}
+TOOL_ERROR This PowerShell command contains multiple operations. The following part requires approval: & ".\.venv\Scripts\python.exe" -m pytest -q
+
+=== RESULT ===
+Я додав тест для AC-08-07, але жодну перевірку з кроку 7 не запустив, тож результатів pytest і ruff немає. Обидві команди потребують підтвердження, а в цьому неінтерактивному сеансі дати його нікому. Повтор із іншим записом команди теж відхилено, тому далі я не пробував.
+
+**Зріз:** E, рекомендація FR-08.
+
+**Прочитані розділи docs/:** `api-contract.md` — 3.6 `PATCH /issues/{id}` і 3.10 `POST /issues/{id}/triage`; `requirements.md` — US-08.
+
+**Перевірка:** AC-08-07 — після згоди користувача `PATCH /issues/{id}` з рекомендованим пріоритетом змінює пріоритет за правилами FR-03.
+
+**План (ви підтвердили заздалегідь):**
+1. Створити застосунок на `tmp_path` з `MockLLM`, який повертає правильно оформлену пораду з `priority=low`.
+2. Створити заявку й викликати `POST /issues/{id}/triage`.
+3. Перевірити, що порада — `low`, а пріоритет заявки ще `medium`.
+4. Надіслати `PATCH` з рекомендованим пріоритетом і перевірити, що він став `low`.
+
+**Diff:** новий файл `tests/test_lr4_skill.py` з одним тестом `test_accepted_priority_applied_only_by_patch`. Що він перевіряє:
+- triage повертає 200, `source=mock`, `fallback_used=false`, `needs_review=true`, рекомендований пріоритет — `low`;
+- до PATCH `GET /issues/{id}` показує пріоритет `medium`;
+- після `PATCH {"priority": "low"}` відповідь — 200 з `low`, і `GET` теж показує `low`.
+
+Код у `app/` не змінено. Тест працює лише з `tmp_path`, без мережі й без запуску процесів.
+
+**Підсумок pytest і ruff:** немає — команди не виконано.
+
+**Що не зроблено:** перевірки з кроку 7. Запустіть їх із кореня репозиторію або дозвольте мені ці команди:
+```
+.venv/Scripts/python.exe -m pytest -q
+.venv/Scripts/python.exe -m ruff check app tests --select E4,E7,E9,F,I
+```
+Тест розраховує, що нова заявка отримує пріоритет `medium` за замовчуванням. Це видно з наявного тесту в `tests/test_lr4_triage.py:109`, але на практиці я цього не перевіряв. Рішення прийняти зміну — за вами.

@@ -1,0 +1,3 @@
+	No issues identified.
+	Total issues (by severity):
+	Total issues (by confidence):
