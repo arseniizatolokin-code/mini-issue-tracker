@@ -1,0 +1,27 @@
+{
+  "run_id": "rules-v1",
+  "n": 20,
+  "category_accuracy": "19/20 = 0.95",
+  "priority_accuracy": "13/20 = 0.65",
+  "both_accuracy": "12/20 = 0.60",
+  "hit_at_2": "19/20 = 0.95",
+  "macro_f1_category": 0.949,
+  "schema_valid_share": "N/A (0 provider calls)",
+  "fallback_share": "20/20 (error_code=disabled: rules by configuration)",
+  "latency_ms": {
+    "median": 0.0,
+    "max": 0,
+    "count": 20
+  },
+  "provider_calls": 0,
+  "errors": [
+    "TRI-06: backend/medium vs backend/high",
+    "TRI-10: backend/medium vs backend/low",
+    "TRI-11: account/medium vs account/high",
+    "TRI-14: other/medium vs account/medium",
+    "TRI-15: account/high vs account/low",
+    "TRI-16: other/medium vs other/low",
+    "TRI-19: other/medium vs other/high",
+    "TRI-20: other/medium vs other/low"
+  ]
+}
