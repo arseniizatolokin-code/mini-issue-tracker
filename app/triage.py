@@ -86,19 +86,23 @@ def select_cards(title: str, description: str, cards: list[dict]) -> list[str]:
 
 # ---------- Rule-based classifier (baseline) ----------
 
-HIGH_ALL_USERS = ("всіх користувачів", "всім користувачам")
-HIGH_NO_WORKAROUND = ("обхідного шляху немає", "немає обхідного шляху")
-LOW_MARKERS = ("працюють", "збоїв немає", "просимо додати", "косметич", "побажан")
+# v2 (after the rules-v1 run on TRI): see README "Правила v2" for the reason of every change.
+HIGH_ALL_USERS = ("всіх користувачів", "всім користувачам", "усі користувачі")
+HIGH_NO_WORKAROUND = ("обхідного шляху немає", "немає обхідного шляху", "без обхідного шляху", "альтернативи немає")
+ACCESS_BREACH = re.compile(r"(?<!не )порушен\w*(\s+\w+)?\s+доступ")  # "не порушені" is not a breach
+LOW_MARKERS = ("працюють", "збоїв немає", "просимо додати", "косметич", "побажан",
+               "не порушен", "хотілося б")
+LOW_TEXT_TYPO = re.compile(r"помилк\w* в (назві|тексті)")
 
 
 def classify_priority(description: str) -> str:
     """§2 priority table: high -> low -> medium (default: partial impact, workaround or unknown impact)."""
     d = description.lower()
-    if "втрату даних" in d or ("порушен" in d and "доступ" in d):
+    if "втрату даних" in d or ACCESS_BREACH.search(d):
         return "high"
     if any(m in d for m in HIGH_ALL_USERS) and any(m in d for m in HIGH_NO_WORKAROUND):
         return "high"
-    if any(m in d for m in LOW_MARKERS):
+    if any(m in d for m in LOW_MARKERS) or LOW_TEXT_TYPO.search(d):
         return "low"
     return "medium"
 
@@ -175,7 +179,7 @@ class TriageRun:
     error_code: str | None
     retrieved_card_ids: list[str]
     selected_card_ids: list[str]
-    latency_ms: int
+    latency_ms: float
     provider_calls: int = 0
     raw_valid: bool | None = None  # None = N/A (no provider call)
     raw_responses: list[str] = field(default_factory=list)
@@ -230,7 +234,7 @@ class TriageService:
                 if run.error_code == "invalid_output":
                     run.raw_valid = False
                 run.suggestion = self.classifier.classify(issue["title"], issue["description"])
-        run.latency_ms = max(0, round((time.perf_counter() - started) * 1000))
+        run.latency_ms = max(0.0, round((time.perf_counter() - started) * 1000, 3))
         return run
 
     def _ask(self, prompt: str, run: TriageRun, card_id: str | None = None) -> str:

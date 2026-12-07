@@ -1,0 +1,18 @@
+{
+  "run_id": "rules-v2",
+  "n": 20,
+  "category_accuracy": "20/20 = 1.00",
+  "priority_accuracy": "20/20 = 1.00",
+  "both_accuracy": "20/20 = 1.00",
+  "hit_at_2": "20/20 = 1.00",
+  "macro_f1_category": 1.0,
+  "schema_valid_share": "N/A (0 provider calls)",
+  "fallback_share": "20/20 (error_code=disabled: rules by configuration)",
+  "latency_ms": {
+    "median": 0.07,
+    "max": 0.283,
+    "count": 20
+  },
+  "provider_calls": 0,
+  "errors": []
+}
